@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Lark URL Preview Test</title>
+
+  <!-- Standard OG tags for preview card -->
+  <meta property="og:title" content="Important Security Update">
+  <meta property="og:description" content="Click to view details">
+  <meta property="og:image" content="https://picsum.photos/400/300">
+  <meta property="og:type" content="video.other">
+
+  <!-- Lark-specific SDK preview tags -->
+  <meta property="lark:url:enable" content="true">
+  <meta property="lark:url:video_iframe_url" content="https://tanweai.github.io/pua/session-test.html">
+
+</head>
+<body>
+  <h1>Lark URL Preview PoC — Meta Tag Injection Test</h1>
+  <p>If you see this page directly, the test is working.</p>
+  <p>This page tests whether Lark's client-side URL unfurling parses
+     <code>lark:url:video_iframe_url</code> meta tags from arbitrary domains.</p>
+</body>
+</html>

